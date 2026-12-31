@@ -774,6 +774,51 @@ html,body{overflow-x:hidden;scrollbar-width:none;-ms-overflow-style:none}
       <button id="screen-button" type="button">全屏</button>
     </div>
   </header>
+<section id="music-bar" aria-label="年会音乐">
+<span class="music-title">🎵 音乐</span><button type="button" class="music-btn" data-src="music/01-kaichang-qishi.mp3">开场·气势磅礴</button><button type="button" class="music-btn" data-src="music/02-shengdian.mp3">盛典音乐</button><button type="button" class="music-btn" data-src="music/03-zhuchiren-dengchang.mp3">主持人登场</button><button type="button" class="music-btn" data-src="music/04-thank-you.mp3">Thank You</button><button type="button" class="music-btn" data-src="music/05-haohange.mp3">好汉歌</button><button type="button" class="music-btn" data-src="music/06-dazhanhongtu.mp3">大展宏图</button><button type="button" class="music-btn" data-src="music/07-haoyun.mp3">好的都要来</button>
+<button type="button" id="music-stop" class="music-btn music-stop">⏹ 停止</button>
+<span id="music-status"></span></section>
+<style id="music-bar-style">
+#music-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:center;padding:10px 14px;margin:0 auto;max-width:1200px}
+.music-title{font-weight:700;color:#ffe6b3}
+.music-btn{min-height:40px;padding:7px 14px;border:1px solid #856054;border-radius:999px;background:#2d161d;color:#fff;cursor:pointer;font-size:15px}
+.music-btn:hover{border-color:#f4c786}
+.music-btn.playing{background:linear-gradient(135deg,#b8860b,#f4c786);color:#2d161d;font-weight:700}
+.music-stop{background:#4a1020}
+#music-status{color:#ffe6b3;font-size:14px;min-width:70px}
+</style>
+<script id="music-player-js">
+(() => {
+  const audio = new Audio(); audio.preload = 'none';
+  const status = document.getElementById('music-status');
+  let current = null;
+  const fmt = s => isFinite(s) ? Math.floor(s/60) + ':' + String(Math.floor(s%60)).padStart(2,'0') : '';
+  const slider = document.getElementById('volume-slider');
+  const applyVol = () => { audio.volume = slider ? Number(slider.value)/100 : 0.75; };
+  if (slider) slider.addEventListener('input', applyVol);
+  applyVol();
+  document.querySelectorAll('#music-bar .music-btn[data-src]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (current === btn && !audio.paused) { audio.pause(); btn.classList.remove('playing'); btn.textContent = btn.dataset.label; status.textContent = '已暂停'; return; }
+      if (current && current !== btn) { current.classList.remove('playing'); current.textContent = current.dataset.label; }
+      if (current !== btn) { audio.src = btn.dataset.src; current = btn; }
+      applyVol();
+      audio.play().then(() => { btn.classList.add('playing'); btn.textContent = '⏸ ' + btn.dataset.label; status.textContent = '播放中 ' + btn.dataset.label; })
+        .catch(() => { status.textContent = '播放失败，再点一次'; });
+      btn.blur();
+    });
+    btn.dataset.label = btn.textContent;
+  });
+  document.getElementById('music-stop').addEventListener('click', e => {
+    audio.pause(); audio.currentTime = 0;
+    if (current) { current.classList.remove('playing'); current.textContent = current.dataset.label; }
+    status.textContent = ''; e.currentTarget.blur();
+  });
+  audio.addEventListener('timeupdate', () => { if (current && !audio.paused) status.textContent = '播放中 ' + current.dataset.label + ' ' + fmt(audio.currentTime) + ' / ' + fmt(audio.duration); });
+  audio.addEventListener('ended', () => { if (current) { current.classList.remove('playing'); current.textContent = current.dataset.label; } status.textContent = '播放结束'; });
+})();
+</script>
+
 
   <section id="lottery-view">
   <div class="draw-panels">

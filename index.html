@@ -669,6 +669,11 @@ textarea { display: block; width: 100%; min-height: 190px; resize: vertical; pad
 #volume-value{min-width:38px;color:#ffe6b3;font-weight:700}
 @media(max-width:640px){.volume-control input[type="range"]{width:96px}}
 </style>
+<style id="hide-scrollbars">
+html,body{overflow-x:hidden;scrollbar-width:none;-ms-overflow-style:none}
+*::-webkit-scrollbar{width:0;height:0;display:none}
+*{scrollbar-width:none;-ms-overflow-style:none}
+</style>
 </head>
 <body>
 <main class="layout" id="app-layout">
